@@ -1,0 +1,148 @@
+import Product from "../Module/Product.js";
+import { isAdmin } from "./UserController.js";
+
+export async function createProduct(req,res) {
+
+
+    if(! isAdmin(req)) {
+        return res.status(401).json ({
+            message : "Access denied.Admin only"
+        })
+    }
+
+    const product = new Product(req.body)
+
+    try{
+        const response = await product.save()
+
+        res.json ({
+            message : "Product created successfully",
+            product : response
+        })
+    }catch(e){
+        console.error ("Error creating product",e);
+        return res.status(500).json({
+            message : "Failed to saved product"
+        })
+    }
+}
+
+export async function getProducts(req,res) {
+    try{
+        if(isAdmin(req)) {
+            const products = await Product.find();
+            return res.json(products);
+        }
+    else {
+        const products = await Product.find({
+            isAvailable : true
+        });
+        return res.json(products);
+    }
+    }catch(e){
+        console.error("Error fetching products",e);
+        return res.status(500).json({
+            message: "Failed to fetch products"
+        });
+    }
+}
+
+export async function deleteProduct (req,res) {
+    if(! isAdmin(req)) {
+        res.status(403).json({
+            message: "Access denied.Admins only"
+        })
+        return
+    }
+
+    try{
+        const productId = req.params.productId;
+
+        await Product.deleteOne({
+            productId : productId
+        })
+        res.json({
+            message: "Product deleted successfully"
+        })
+    }catch(error){
+        console.error("Error deleting product",error)
+        res.status(500).json({
+            message:"Failed to delete "
+        })
+        return;
+    }
+}
+
+export async function updateProduct(req,res) {
+
+    if(! isAdmin(req)) {
+        res.status(403).json ({
+            message: "Access denied.Admins only"
+        })
+        return
+    }
+
+     const data =req.body;
+        const productId = req.params.productId;
+        data.productId = productId;
+
+    try{
+       await Product.updateOne({
+        productId: productId,
+       },
+    data
+);
+res.json({
+    message: "Product updated successfully"
+})
+    }catch(error){
+        console.log("Error updating product",error)
+        res.status(500).json({
+            message: "Failed to update"
+        })
+        return;
+    }
+    
+}
+
+
+
+
+export async function getProductInfo(req, res) {
+    try {
+        const productId = req.params.productId;
+
+        const product = await Product.findOne({
+            productId: productId
+        });
+
+        if (product == null) {
+            res.status(404).json({
+                message: "Product not found"
+            });
+            return
+        }
+
+        if (!isAdmin(req)) {
+            res.json(product);
+        } else {
+            if(product.isAvailable) {
+                res.json(product)
+            }
+            else {
+                res.status(404).json({
+                    message: "Product .."
+                })
+            }
+        }
+
+        
+
+    } catch (error) {
+        console.error("Error fetching product info", error);
+        return res.status(500).json({
+            message: "Failed to fetch product information"
+        });
+    }
+}
+
