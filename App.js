@@ -5,6 +5,9 @@ import userRouter from "./Router/UserRouter.js";
 import { loginUser } from "./Controller/UserController.js";
 import jwt from "jsonwebtoken";
 import productRouter from "./Router/ProductRouter.js";
+import dotenv from "dotenv";
+dotenv.config()
+
 
 const app = express();
 
@@ -16,7 +19,7 @@ app.use((req, res, next) => {
     if (value != null) {
         const token = value.replace("Bearer ", "");
 
-        jwt.verify(token, "abc-123", (err, decoded) => {
+        jwt.verify(token, process.env.JWT_SECRET , (err, decoded) => {
             if (err) {
                 return res.status(401).json({
                     message: "Unauthorized"
@@ -34,7 +37,7 @@ app.use((req, res, next) => {
 
 
 
-const connectionString = "mongodb+srv://admin:123@cluster0.96cfqcg.mongodb.net/?appName=Cluster0"
+const connectionString = process.env.MONGO_URI
 
 mongoose.connect (connectionString)
 .then(()=>{console.log("Database connected")})

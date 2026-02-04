@@ -1,6 +1,8 @@
 import User from "../Module/User.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import dotenv from "dotenv";
+dotenv.config()
 
 
 export function createUser(req,res) {
@@ -63,7 +65,7 @@ export function loginUser(req,res) {
                         isVerified : user.isVerified,
                         image : user.image
                     },
-                    "abc-123"
+                    process.env.JWT_SECRET
                 )
 
                     res.json({
